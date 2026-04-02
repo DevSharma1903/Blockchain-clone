@@ -1,11 +1,11 @@
 # Mini Blockchain (Flask)
 
-A tiny proof-of-work blockchain with a simple API and optional frontend.
+A tiny proof-of-work blockchain with a API and frontend.
 
 Each mined block:
-- runs PoW (hash must start with `0000`)
+- runs PoW 
 - includes pending transactions
-- gives miner reward = 1 coin
+- gives reward = 1 coin
 
 ## Setup
 ```bash
