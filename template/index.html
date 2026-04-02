@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini Blockchain</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: auto; }
+    .block { border:1px solid #ccc; padding:10px; margin:10px 0; }
+    .msg { background:#eef; padding:8px; margin:8px 0; }
+  </style>
+</head>
+<body>
+
+<h2>Mini Blockchain</h2>
+
+<button onclick="mine()">Mine Block</button>
+<button onclick="getChain()">Refresh Chain</button>
+
+<h3>New Transaction</h3>
+<input id="sender" placeholder="sender">
+<input id="recipient" placeholder="recipient">
+<input id="amount" placeholder="amount">
+<button onclick="newTx()">Send</button>
+
+<div id="message"></div>
+
+<h3>Chain</h3>
+<div id="chain"></div>
+
+<script>
+const base = "http://localhost:5000";
+
+async function mine() {
+  const res = await fetch(`${base}/mine`);
+  const data = await res.json();
+  showMessage(data.message);
+  getChain();
+}
+
+async function getChain() {
+  const res = await fetch(`${base}/chain`);
+  const data = await res.json();
+
+  const chainDiv = document.getElementById("chain");
+  chainDiv.innerHTML = "";
+
+  data.chain.forEach(block => {
+    const div = document.createElement("div");
+    div.className = "block";
+
+    div.innerHTML = `
+      <b>Block #${block.index}</b><br>
+      Proof: ${block.proof}<br>
+      Previous Hash: ${block.previous_hash}<br>
+      Transactions: ${JSON.stringify(block.transactions)}
+    `;
+
+    chainDiv.appendChild(div);
+  });
+}
+
+async function newTx() {
+  const sender = document.getElementById("sender").value;
+  const recipient = document.getElementById("recipient").value;
+  const amount = document.getElementById("amount").value;
+
+  const res = await fetch(`${base}/transactions/new`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ sender, recipient, amount })
+  });
+
+  const data = await res.json();
+  showMessage(data.message);
+}
+
+function showMessage(msg) {
+  document.getElementById("message").innerHTML =
+    `<div class="msg">${msg}</div>`;
+}
+
+getChain();
+</script>
+
+</body>
+</html>
